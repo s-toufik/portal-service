@@ -1,0 +1,6 @@
+operation:
+  portal:
+    name: portal
+    type: database
+    connector: ${connector.postgresql}
+    database: ${oc.env:DATABASE_NAME,portal_service}

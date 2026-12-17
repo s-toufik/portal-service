@@ -1,0 +1,20 @@
+port: 8005
+
+env:
+  APP_ENV: deploy
+  LOG_LEVEL: INFO
+  DEPLOYMENT_ENVIRONMENT: homelab
+  ISSUES_ROLE: app:issues
+  ADMIN_GROUP: homelab-admins
+
+migrations:
+  command:
+    - pycraftcore-migrate
+    - /app/migrations
+
+resources:
+  requests:
+    cpu: 20m
+    memory: 96Mi
+  limits:
+    memory: 256Mi

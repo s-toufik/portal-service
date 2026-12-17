@@ -1,0 +1,2 @@
+class InvalidIssue(ValueError):
+    pass

@@ -1,0 +1,81 @@
+[importlinter]
+root_packages =
+    preferences
+    issues
+    bootstrap
+    pycraftcore
+include_external_packages = True
+
+[importlinter:contract:each-plugin-is-a-hexagon]
+name = Each plugin is a hexagon: adapter, then application, then domain
+type = layers
+containers =
+    preferences
+    issues
+layers =
+    adapter
+    application
+    domain
+
+[importlinter:contract:plugins-are-independent]
+name = The plugins never import each other
+type = independence
+modules =
+    preferences
+    issues
+
+[importlinter:contract:plugins-never-import-the-composition-root]
+name = The plugins never import the composition root
+type = forbidden
+source_modules =
+    preferences
+    issues
+forbidden_modules =
+    bootstrap
+
+[importlinter:contract:web-frameworks-live-only-in-the-composition-root]
+name = Web frameworks live only in the composition root's application
+type = forbidden
+source_modules =
+    preferences
+    issues
+    bootstrap
+forbidden_modules =
+    fastapi
+    starlette
+ignored_imports =
+    bootstrap.application -> fastapi
+    bootstrap.application -> starlette
+    bootstrap.application.** -> fastapi
+    bootstrap.application.** -> starlette
+unmatched_ignored_imports_alerting = none
+allow_indirect_imports = True
+
+[importlinter:contract:the-domains-import-no-framework]
+name = The domains import no framework and no pycraftcore
+type = forbidden
+source_modules =
+    preferences.domain
+    issues.domain
+forbidden_modules =
+    fastapi
+    starlette
+    pydantic
+    httpx
+    psycopg
+    pycraftcore
+allow_indirect_imports = True
+
+[importlinter:contract:the-applications-import-no-transport-or-storage]
+name = The applications import no transport or storage framework
+type = forbidden
+source_modules =
+    preferences.application
+    issues.application
+forbidden_modules =
+    fastapi
+    starlette
+    granian
+    httpx
+    psycopg
+allow_indirect_imports = True

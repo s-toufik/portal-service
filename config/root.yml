@@ -1,0 +1,17 @@
+application_configuration:
+  env: ${oc.env:APP_ENV,debug}
+  run: async
+  log: ${oc.env:LOG_LEVEL,INFO}
+
+  server:
+    asgi:
+      portal-service: ${server.portal-service}
+
+  connector:
+    database:
+      postgresql: ${connector.postgresql}
+    telemetry:
+      open_telemetry: ${connector.telemetry}
+
+  operation:
+    portal: ${operation.portal}

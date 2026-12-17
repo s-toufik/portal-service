@@ -1326,7 +1326,7 @@ requires-dist = [
     { name = "granian" },
     { name = "httpx" },
     { name = "opentelemetry-instrumentation-fastapi", specifier = ">=0.66b2" },
-    { name = "pycraftcore", extras = ["application-configuration", "logger", "migration", "oidc", "repository", "telemetry", "web-fastapi"], specifier = ">=9.0.0" },
+    { name = "pycraftcore", extras = ["application-configuration", "logger", "migration", "oidc", "repository", "telemetry", "web-fastapi"], specifier = ">=9.1.0" },
     { name = "pydantic", specifier = ">=2" },
     { name = "python-dotenv" },
     { name = "python-multipart" },
@@ -1522,11 +1522,11 @@ wheels = [
 
 [[package]]
 name = "pycraftcore"
-version = "9.0.0"
+version = "9.1.0"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/c5/96/f37edbeb0c8b498aaf90880feda16008bd15f785c1164acb44ed9682eea7/pycraftcore-9.0.0.tar.gz", hash = "sha256:847fdafddc35b7d05bcd8921ff2bfe54d3e963d9c486300b0d0f3726f2592b32", size = 163003, upload-time = "2026-12-17T13:15:25.991Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/b9/82/26d9a28865f08f23b17c3868da1450c9396826eb1f9c9612c6fc0ff318a3/pycraftcore-9.1.0.tar.gz", hash = "sha256:151105e3ca146bdfa788f620b2f9c65f0d681cd38992dcdfb4592247b63c32bd", size = 163345, upload-time = "2026-12-17T21:32:11.515Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/e4/bc/26e4e4629c2b56372331b3f8c5a8860d9d992dcfc9d3982b6d653becb044/pycraftcore-9.0.0-py3-none-any.whl", hash = "sha256:e3127d873cac3141bfadb55b7e021898b47dd622ef448d3e797771d50ff9a952", size = 240118, upload-time = "2026-12-17T13:15:24.617Z" },
+    { url = "https://files.pythonhosted.org/packages/02/fb/543bfea5316bc1ae816a7ff9c08686adbe92fd4d9c279dd2b52654f16ce4/pycraftcore-9.1.0-py3-none-any.whl", hash = "sha256:998b8ec5fb8c4a49ec4f5a458f0058afa407f720cd56afd0e4f408b68e7658cf", size = 240781, upload-time = "2026-12-17T21:32:10.236Z" },
 ]
 
 [package.optional-dependencies]

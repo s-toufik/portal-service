@@ -28,7 +28,7 @@ dependencies = [
     "granian",
     "uvloop",
     "fastapi",
-    "pycraftcore[application_configuration,logger,migration,oidc,repository,telemetry,web_fastapi]>=9.0.0",
+    "pycraftcore[application_configuration,logger,migration,oidc,repository,telemetry,web_fastapi]>=9.1.0",
     "pydantic>=2",
     "python-dotenv",
     "python-multipart",

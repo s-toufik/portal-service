@@ -4,8 +4,6 @@ env:
   APP_ENV: deploy
   LOG_LEVEL: INFO
   DEPLOYMENT_ENVIRONMENT: homelab
-  ISSUES_ROLE: app:issues
-  ADMIN_GROUP: homelab-admins
 
 migrations:
   command:

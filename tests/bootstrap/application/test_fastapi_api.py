@@ -8,24 +8,12 @@ from pycraftcore.web.actuator import Actuator
 from pycraftcore.web.schema import ApiSettings
 
 from bootstrap.application.fastapi.fastapi_api import create_fastapi_api
-from issues.application.use_case.change_issue_status import ChangeIssueStatus
-from issues.application.use_case.get_screenshot import GetScreenshot
-from issues.application.use_case.list_issues import ListIssues
-from issues.application.use_case.report_issue import ReportIssue
-from issues.domain.service.issue_access import IssueAccess
 from preferences.application.use_case.change_preferences import ChangePreferences
 from preferences.application.use_case.get_preferences import GetPreferences
-from tests.support.fakes import PNG, InMemoryIssues, InMemoryPreferences
-from tests.support.identity import (
-    ADMIN_GROUP,
-    ISSUES_ROLE,
-    PORTAL_ROLE,
-    SIGNED_IN,
-    AcceptingTokens,
-)
+from tests.support.fakes import InMemoryPreferences
+from tests.support.identity import PORTAL_ROLE, SIGNED_IN, AcceptingTokens
 
 AT = datetime(2026, 12, 17, 12, tzinfo=UTC)
-ACCESS = IssueAccess(ISSUES_ROLE, ADMIN_GROUP)
 
 
 class QuietLogger:
@@ -41,7 +29,6 @@ async def nothing() -> AsyncIterator[None]:
 class Portal:
     def __init__(self) -> None:
         self.preferences = InMemoryPreferences()
-        self.issues = InMemoryIssues()
 
     def client(self, verifier: AcceptingTokens, root_path: str = "/api/portal") -> TestClient:
         app = create_fastapi_api(
@@ -49,10 +36,6 @@ class Portal:
             lifespan=nothing,
             get_preferences=lambda: GetPreferences(self.preferences),
             change_preferences=lambda: ChangePreferences(self.preferences, clock=lambda: AT),
-            report_issue=lambda: ReportIssue(self.issues, ACCESS, clock=lambda: AT),
-            list_issues=lambda: ListIssues(self.issues, ACCESS),
-            get_screenshot=lambda: GetScreenshot(self.issues, ACCESS),
-            change_issue_status=lambda: ChangeIssueStatus(self.issues, ACCESS),
             actuator=Actuator("portal-service", "1.0.0", "test", "N/A", lambda: True),
             verifier=verifier,
             required_role=PORTAL_ROLE,
@@ -107,54 +90,3 @@ def test_an_invalid_or_unknown_preference_is_refused(you: TestClient) -> None:
 
     assert (invalid.status_code, unknown.status_code) == (422, 422)
     assert "not a valid theme" in invalid.json()["detail"]
-
-
-def test_an_issue_is_reported_with_its_screenshot_then_triaged_by_an_admin(
-    portal: Portal, you: TestClient
-) -> None:
-    created = you.post(
-        "/v1/issues",
-        headers=SIGNED_IN,
-        data={"title": "Broken", "description": "The page fails", "page_path": "/kitchen"},
-        files={"screenshot": ("shot.png", PNG, "image/png")},
-    )
-    issue_id = created.json()["id"]
-
-    image = you.get(f"/v1/issues/{issue_id}/screenshot", headers=SIGNED_IN)
-    refused = you.patch(f"/v1/issues/{issue_id}", headers=SIGNED_IN, json={"status": "fixed"})
-    with portal.client(AcceptingTokens("c3d4", "admin", groups=frozenset({ADMIN_GROUP}))) as admin:
-        listed = admin.get("/v1/issues", headers=SIGNED_IN).json()["issues"]
-        triaged = admin.patch(f"/v1/issues/{issue_id}", headers=SIGNED_IN, json={"status": "fixed"})
-
-    assert created.status_code == 201
-    assert (created.json()["status"], created.json()["has_screenshot"]) == ("open", True)
-    assert (image.content, image.headers["content-type"]) == (PNG, "image/png")
-    assert refused.status_code == 403
-    assert [issue["reporter"] for issue in listed] == ["you"]
-    assert triaged.json()["status"] == "fixed"
-
-
-def test_issues_need_their_own_role(portal: Portal) -> None:
-    with portal.client(AcceptingTokens(roles=frozenset({PORTAL_ROLE}))) as client:
-        response = client.get("/v1/issues", headers=SIGNED_IN)
-
-    assert response.status_code == 403
-
-
-def test_a_screenshot_that_is_not_an_image_is_refused(you: TestClient) -> None:
-    response = you.post(
-        "/v1/issues",
-        headers=SIGNED_IN,
-        data={"title": "t", "description": "d"},
-        files={"screenshot": ("shot.svg", b"<svg/>", "image/svg+xml")},
-    )
-
-    assert response.status_code == 422
-
-
-def test_an_unknown_issue_is_not_found(you: TestClient) -> None:
-    response = you.get(
-        "/v1/issues/6f1c0f3e-0d7a-4a43-9a64-1f6d2b1d8c11/screenshot", headers=SIGNED_IN
-    )
-
-    assert response.status_code == 404

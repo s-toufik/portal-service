@@ -7,8 +7,6 @@ server:
     docs: ${oc.env:WEB_DOCS,false}
     cors_origins: []
     parameters:
-      admin_group: ${oc.env:ADMIN_GROUP,homelab-admins}
-      issues_role: ${oc.env:ISSUES_ROLE,app:issues}
       resource_server:
         issuer: ${oc.env:OIDC_ISSUER}
         jwks_url: ${oc.env:OIDC_JWKS_URL}

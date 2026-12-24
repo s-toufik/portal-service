@@ -1,2 +1,0 @@
-class IssueAccessDenied(PermissionError):
-    pass

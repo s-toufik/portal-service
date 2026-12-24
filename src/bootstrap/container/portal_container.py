@@ -8,12 +8,6 @@ from pycraftcore.web.actuator import Actuator
 
 from bootstrap.configuration.server_parameters import ServerParameters
 from bootstrap.di.portal_di import PortalDI
-from issues.adapter.outbound.sql.issue_repository import SqlIssueRepository
-from issues.application.port.outbound.issue_repository_port import IssueRepository
-from issues.application.use_case.change_issue_status import ChangeIssueStatus
-from issues.application.use_case.get_screenshot import GetScreenshot
-from issues.application.use_case.list_issues import ListIssues
-from issues.application.use_case.report_issue import ReportIssue
 from preferences.adapter.outbound.sql.preferences_repository import SqlPreferencesRepository
 from preferences.application.port.outbound.preferences_repository_port import (
     PreferencesRepository,
@@ -32,7 +26,6 @@ NOT_BOOTED: str = "The portal container is not booted"
 
 class PortalContainer(PortalDI):
     _preferences_repository: PreferencesRepository | None = None
-    _issue_repository: IssueRepository | None = None
     _ready: bool = False
 
     @property
@@ -64,24 +57,6 @@ class PortalContainer(PortalDI):
         return ChangePreferences(_booted(self._preferences_repository))
 
     @cached_property
-    def report_issue(self) -> ReportIssue:
-        return ReportIssue(_booted(self._issue_repository), self._server_parameters.issue_access)
-
-    @cached_property
-    def list_issues(self) -> ListIssues:
-        return ListIssues(_booted(self._issue_repository), self._server_parameters.issue_access)
-
-    @cached_property
-    def get_screenshot(self) -> GetScreenshot:
-        return GetScreenshot(_booted(self._issue_repository), self._server_parameters.issue_access)
-
-    @cached_property
-    def change_issue_status(self) -> ChangeIssueStatus:
-        return ChangeIssueStatus(
-            _booted(self._issue_repository), self._server_parameters.issue_access
-        )
-
-    @cached_property
     def actuator(self) -> Actuator:
         return Actuator(
             name=APPLICATION_NAME,
@@ -95,7 +70,6 @@ class PortalContainer(PortalDI):
         _ = self._telemetry_provider
         postgres = await self._postgres_repository()
         self._preferences_repository = SqlPreferencesRepository(postgres)
-        self._issue_repository = SqlIssueRepository(postgres)
         await self._start_factories()
         self._ready = True
         self.logging.info("Portal service container booted")

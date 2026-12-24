@@ -4,14 +4,14 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "portal-service"
-version = "1.0.2"
+version = "2.0.0"
 authors = [
     { name = "Toufik Saouchi" },
 ]
-description = "The homelab portal's own data: each person's preferences and the issues they report"
+description = "The homelab portal's own data: each person's preferences"
 readme = "Readme.md"
 requires-python = ">=3.14"
-keywords = ["portal", "preferences", "issues", "fastapi", "postgresql", "asyncio"]
+keywords = ["portal", "preferences", "fastapi", "postgresql", "asyncio"]
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Framework :: AsyncIO",
@@ -31,7 +31,6 @@ dependencies = [
     "pycraftcore[application_configuration,logger,migration,oidc,repository,telemetry,web_fastapi]>=9.1.0",
     "pydantic>=2",
     "python-dotenv",
-    "python-multipart",
     "httpx",
     "opentelemetry-instrumentation-fastapi>=0.66b2",
 ]

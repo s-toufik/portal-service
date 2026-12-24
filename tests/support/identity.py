@@ -2,26 +2,9 @@ from datetime import UTC, datetime
 
 from pycraftcore.jwt import InvalidTokenException, TokenClaims
 
-from issues.domain.model.requester import Requester
-
 TOKEN: str = "test"
 SIGNED_IN: dict[str, str] = {"Authorization": f"Bearer {TOKEN}"}
 PORTAL_ROLE: str = "app:portal"
-ISSUES_ROLE: str = "app:issues"
-ADMIN_GROUP: str = "homelab-admins"
-
-
-def requester(
-    subject: str = "a1b2",
-    username: str = "you",
-    roles: frozenset[str] = frozenset({PORTAL_ROLE, ISSUES_ROLE}),
-    groups: frozenset[str] = frozenset(),
-) -> Requester:
-    return Requester(subject, username, roles, groups)
-
-
-def admin() -> Requester:
-    return requester("c3d4", "admin", groups=frozenset({ADMIN_GROUP}))
 
 
 class AcceptingTokens:
@@ -29,7 +12,7 @@ class AcceptingTokens:
         self,
         subject: str = "a1b2",
         username: str = "you",
-        roles: frozenset[str] = frozenset({PORTAL_ROLE, ISSUES_ROLE}),
+        roles: frozenset[str] = frozenset({PORTAL_ROLE}),
         groups: frozenset[str] = frozenset(),
     ) -> None:
         self._claims = TokenClaims(
